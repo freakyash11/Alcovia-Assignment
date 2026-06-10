@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Alcovia Sync",
+    "slug": "alcovia-sync",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0f0f1a"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.alcovia.sync"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0f0f1a"
+      },
+      "package": "com.alcovia.sync"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-background-fetch",
+        {
+          "backgroundFetch": {
+            "minimumFetchInterval": 15
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "apiBaseUrl": "http://localhost:3001"
+    }
+  }
+}
