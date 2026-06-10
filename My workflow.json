@@ -1,0 +1,90 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alcovia-session",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6de7aa41-c58b-41dc-bf74-7115838bdd81",
+      "name": "Webhook",
+      "webhookId": "cd7b275c-ee00-42e1-84fe-fb3271023399"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deduplicate: each sessionId must only trigger one notification\nconst staticData = $getWorkflowStaticData('global');\nconst sessionId = $input.item.json.body?.sessionId;\n\nif (!sessionId) {\n  return []; // no sessionId, drop it\n}\n\nif (staticData[sessionId]) {\n  // Already processed this session — drop silently\n  return [];\n}\n\n// Mark as processed\nstaticData[sessionId] = true;\n\n// Pass through\nreturn [$input.item];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "24696beb-7002-4b2a-b859-a919bae774df",
+      "name": "Deduplicate Session"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://webhook.site/613ea7c1-5333-4baa-ae3f-8ed16a9c9647",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"sessionId\": \"{{ $json.body.sessionId }}\",\n  \"studentId\": \"{{ $json.body.studentId }}\",\n  \"message\": \"{{ $json.body.message }}\",\n  \"streak\": \"{{ $json.body.streak }}\",\n  \"coinsEarned\": \"{{ $json.body.coinsEarned }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "97b45ca0-0b9e-41ac-9451-a7df936872b0",
+      "name": "Send Notification (Mock)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate Session": {
+      "main": [
+        [
+          {
+            "node": "Send Notification (Mock)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a2758f7e-1d16-44df-804d-ecba4e4534b3",
+  "meta": {
+    "instanceId": "33cb9937eb9c22cb120f31d7a5f4d517f6ec433ea18c400bc1c0c8b496cd3eb3"
+  },
+  "nodeGroups": [],
+  "id": "MDfCCTceCONF16gx",
+  "tags": []
+}
